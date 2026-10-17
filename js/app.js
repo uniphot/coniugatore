@@ -17,7 +17,8 @@
   // ------------------------------ state --------------------------------
   var state = {
     verb: null,                 // current verb object
-    selected: new Set(['presente'])
+    selected: new Set(['presente']),
+    hits: {}                    // tenseKey -> [persons] matched by a form lookup
   };
 
   // ---------------------------- elements -------------------------------
@@ -93,22 +94,51 @@
   }
 
   function search(q) {
+    var raw = q;
     q = q.trim().toLowerCase();
     if (!q) return [];
+    // A conjugated form ("vado", "sono andata") -> the infinitive it comes from.
+    var forms = (window.FormLookup ? window.FormLookup.lookup(raw) : []).slice(0, 4)
+      .map(function (m) { return { kind: 'form', inf: m.inf, tr: m.tr, match: m, fallback: false }; });
+    var seen = {};
+    forms.forEach(function (f) { seen[f.inf] = true; });
     var starts = [], contains = [];
     LIST.forEach(function (item) {
+      if (seen[item.inf]) return;
       var i = item.inf.indexOf(q);
       if (i === 0) starts.push(item);
       else if (i > 0) contains.push(item);
     });
-    var results = starts.concat(contains).slice(0, 8).map(function (item) {
-      return { inf: item.inf, tr: item.tr, fallback: false };
-    });
+    var results = forms.concat(starts.concat(contains).slice(0, Math.max(0, 8 - forms.length))
+      .map(function (item) { return { inf: item.inf, tr: item.tr, fallback: false }; }));
     // Offer a regular-pattern fallback for a valid-looking unknown infinitive.
     if (isInfinitive(q) && !VERBS[q] && !results.some(function (r) { return r.inf === q; })) {
-      results.unshift({ inf: q, tr: 'schema regolare', fallback: true });
+      results.splice(forms.length, 0, { inf: q, tr: 'schema regolare', fallback: true });
     }
     return results;
+  }
+
+  function renderFormRow(r, idx) {
+    var L = window.FormLookup, m = r.match, best = m.groups[0];
+    var formHtml = best.parts.map(function (p) { return markStress(p.text, p.stress); }).join(' ');
+    var info = m.groups.slice(0, 3).map(function (g) {
+      var who = L.personLabel(g.tense, g.persons);
+      return '<span class="s-fi-item">' + esc(L.tenseName(g.tense)) +
+               (who ? ' · ' + esc(who) : '') +
+               (g.text !== best.text ? ' <span class="s-fi-alt">' + esc(g.text) + '</span>' : '') +
+             '</span>';
+    }).join('') +
+      (m.groups.length > 3 ? '<span class="s-syn-more">+' + (m.groups.length - 3) + '</span>' : '');
+    return '<li class="sugg-item s-form" role="option" data-idx="' + idx + '">' +
+             '<span class="s-main">' +
+               '<span class="s-formtxt">' + formHtml + '</span>' +
+               '<span class="s-arrow" aria-hidden="true">→</span>' +
+               '<span class="s-inf">' + esc(r.inf) + '</span>' +
+               lvlBadge(SYN.levelOf(r.inf)) +
+               '<span class="s-tr">' + esc(r.tr || '') + '</span>' +
+             '</span>' +
+             '<span class="s-forminfo">' + info + '</span>' +
+           '</li>';
   }
 
   function renderSuggestions(list) {
@@ -120,6 +150,7 @@
       return;
     }
     $sugg.innerHTML = list.map(function (r, idx) {
+      if (r.kind === 'form') return renderFormRow(r, idx);
       var cls = 'sugg-item' + (r.fallback ? ' s-fallback' : '');
       var syns = SYN.get(r.inf) || [];
       var synHtml = '';
@@ -157,14 +188,23 @@
     var r = currentSuggestions[idx];
     if (!r) return;
     var verb = r.fallback ? buildFallback(r.inf) : VERBS[r.inf];
-    selectVerb(verb);
+    selectVerb(verb, r.kind === 'form' ? r.match : null);
   }
 
   // =====================================================================
   //  VERB SELECTION + HEADER
   // =====================================================================
-  function selectVerb(verb) {
+  function selectVerb(verb, match) {
     state.verb = verb;
+    // After a form lookup, show the matched tenses and mark the matched rows.
+    state.hits = {};
+    if (match) {
+      match.groups.forEach(function (g) {
+        if (g.tense === 'participio' || g.tense === 'gerundio') { state.hits[g.tense] = true; return; }
+        state.selected.add(g.tense);
+        state.hits[g.tense] = g.persons;
+      });
+    }
     $search.value = verb.inf;
     $sugg.hidden = true;
     $search.setAttribute('aria-expanded', 'false');
@@ -175,7 +215,8 @@
     renderSynonyms();
     renderSelector();
     renderTables();
-    $result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var firstHit = $result.querySelector('.hit');
+    (firstHit || $result).scrollIntoView({ behavior: 'smooth', block: firstHit ? 'center' : 'start' });
   }
 
   // Open a verb by infinitive (real one if known, else a regular-schema fallback).
@@ -199,8 +240,10 @@
       '<span class="vh-meta">' +
         '<span><b>gruppo</b> ' + (GROUP_LABEL[v.group] || v.group) + '</span>' +
         '<span><b>aus.</b> ' + esc(v.aux) + '</span>' +
-        '<span><b>part.</b> <span class="form">' + markStress(pp.text, pp.stress) + '</span></span>' +
-        '<span><b>ger.</b> <span class="form">' + markStress(ger.text, ger.stress) + '</span></span>' +
+        '<span><b>part.</b> <span class="form' + (state.hits.participio ? ' hit' : '') + '">' +
+          markStress(pp.text, pp.stress) + '</span></span>' +
+        '<span><b>ger.</b> <span class="form' + (state.hits.gerundio ? ' hit' : '') + '">' +
+          markStress(ger.text, ger.stress) + '</span></span>' +
       '</span>';
   }
 
@@ -297,8 +340,10 @@
       rows = '<div class="conj-row none"><span class="subj"></span>' +
              '<span class="form">— niente imperativo</span></div>';
     } else {
+      var hit = state.hits[t.key];
       rows = forms.map(function (f, i) {
-        return '<div class="conj-row">' +
+        var isHit = hit && hit.indexOf(i) !== -1;
+        return '<div class="conj-row' + (isHit ? ' hit' : '') + '">' +
                  '<span class="subj">' + esc(subjects[i]) + '</span>' +
                  '<span class="form">' + renderForm(f) + '</span>' +
                '</div>';
@@ -731,6 +776,11 @@
   });
 
   // ------- init -------
+  if (window.FormLookup) {
+    (window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); })(function () {
+      window.FormLookup.build();
+    });
+  }
   renderRecent();
   updateRipetiVisibility();
 

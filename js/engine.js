@@ -364,6 +364,7 @@
     participle: participle,
     gerund: gerund,
     indefiniti: indefiniti,
-    isCompound: function (k) { return !!COMPOUND_AUX[k]; }
+    isCompound: function (k) { return !!COMPOUND_AUX[k]; },
+    compoundAux: COMPOUND_AUX   // compound tense -> the auxiliary's simple tense
   };
 })(typeof window !== 'undefined' ? window : this);

@@ -36,6 +36,9 @@
 
 * { box-sizing: border-box; }
 
+/* `hidden` must win over component display rules (.syn-block, .recent are flex) */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0; padding: 0;
   background: var(--paper);
@@ -147,6 +150,16 @@ main.wrap { padding-bottom: 30px; }   /* keep the last block off the footer rule
   font-family: var(--f-body); font-size: 12.5px; color: var(--muted);
 }
 .suggestions .s-syn-more { font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+
+/* form-lookup rows: conjugated form -> infinitive */
+.suggestions .s-formtxt { font-family: var(--f-serif); font-weight: 600; font-size: 19px; color: var(--ink); }
+.suggestions .s-arrow { color: var(--muted); font-size: 15px; }
+.suggestions .s-form .s-inf { color: var(--deep); }
+.suggestions .s-forminfo {
+  display: flex; flex-wrap: wrap; gap: 3px 14px;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.02em; color: var(--muted);
+}
+.suggestions .s-fi-alt { font-family: var(--f-serif); font-style: italic; font-size: 13px; letter-spacing: 0; color: var(--ink); }
 
 /* ---------------------------- CEFR badges ----------------------------- */
 .lvl {
@@ -457,6 +470,10 @@ main.wrap { padding-bottom: 30px; }   /* keep the last block off the footer rule
 .conj-row .form { font-family: var(--f-serif); font-size: 20px; line-height: 1.25; }
 .conj-row .form .aux { color: var(--muted); }
 .conj-row.none .form { color: var(--muted); font-family: var(--f-body); font-size: 14px; font-style: italic; }
+
+/* rows a form lookup pointed at */
+.conj-row.hit { background: var(--mint-soft); box-shadow: inset 4px 0 0 var(--green); }
+.verb-head .form.hit { background: rgba(147, 217, 180, 0.22); border-radius: 6px; padding: 0 5px; }
 
 /* the stressed vowel */
 .stress { color: var(--red); font-weight: 600; border-bottom: 2px solid var(--red); padding-bottom: 1px; }
