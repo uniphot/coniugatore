@@ -243,7 +243,9 @@
   }
 
   /* --------------------------- participle ------------------------------- */
+  // null for a verb that has none (competere, divergere)
   function participle(v) {
+    if (v.pp === false) return null;
     if (v.pp) { var r = combine(v.pp, ''); return { text: r.text, stress: r.stress }; }
     var stem = plainStem(v);
     var suf = v.group === 'are' ? 'Ato' : (v.group === 'ere' ? 'Uto' : 'Ito');
@@ -338,7 +340,7 @@
       var all = conjugateSimple(v, 'imperativo');
       return impIdx.map(function (i) { return all[i]; });
     }
-    if (COMPOUND_AUX[tenseKey]) return conjugateCompound(v, tenseKey, dict);
+    if (COMPOUND_AUX[tenseKey]) return v.pp === false ? null : conjugateCompound(v, tenseKey, dict);
     return conjugateSimple(v, tenseKey);
   }
 

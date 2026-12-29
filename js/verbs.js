@@ -313,7 +313,6 @@
     morire: {
       inf: 'morire', tr: 'to die', group: 'ire', aux: 'essere', irregular: true,
       presente:      ['muOio', 'muOri', 'muOre', 'moriAmo', 'morIte', 'muOiono'],
-      futuroStem:    'morr',
       congPresente:  ['muOia', 'muOia', 'muOia', 'moriAmo', 'moriAte', 'muOiano'],
       imperativo:    ['muOri', 'muOia', 'moriAmo', 'morIte', 'muOiano'],
       pp: 'mOrto'
@@ -505,7 +504,7 @@
     ['sognare', 'to dream'],
     ['sembrare', 'to seem', { aux: 'essere' }],
     ['costare', 'to cost', { aux: 'essere' }],
-    ['cambiare', 'to change', { ortho: 'iare' }],
+    ['cambiare', 'to change', { ortho: 'iare', sstem: 'cAmbi' }],
     ['mandare', 'to send'],
     ['creare', 'to create'],
     ['firmare', 'to sign'],
@@ -517,8 +516,8 @@
     ['pettinare', 'to comb', { sstem: 'pEttin' }],
     ['ordinare', 'to order', { sstem: 'Ordin' }],
     ['immaginare', 'to imagine', { sstem: 'immAgin' }],
-    ['considerare', 'to consider', { sstem: 'considEr' }],
-    ['desiderare', 'to wish', { sstem: 'desidEr' }],
+    ['considerare', 'to consider', { sstem: 'consIder' }],
+    ['desiderare', 'to wish', { sstem: 'desIder' }],
     ['dimenticare', 'to forget', { ortho: 'care', sstem: 'dimEntic' }],
     ['comunicare', 'to communicate', { ortho: 'care', sstem: 'comUnic' }],
     ['dedicare', 'to dedicate', { ortho: 'care', sstem: 'dEdic' }],
@@ -551,7 +550,7 @@
     ['pesare', 'to weigh'],
     ['salutare', 'to greet'],
     ['dimostrare', 'to demonstrate'],
-    ['augurare', 'to wish', { sstem: 'augUr' }],
+    ['augurare', 'to wish', { sstem: 'Augur' }],
     ['scusare', 'to excuse'],
     ['riposare', 'to rest'],
     ['sperare', 'to hope'],
@@ -578,7 +577,7 @@
     /* -ire (non-isc) */
     ['dormire', 'to sleep'],
     ['sentire', 'to hear / feel'],
-    ['seguire', 'to follow'],
+    ['seguire', 'to follow', { sstem: 'sEgu' }],
     ['servire', 'to serve'],
     ['vestire', 'to dress'],
     ['partire', 'to leave / depart', { aux: 'essere' }],
@@ -588,7 +587,7 @@
     ['offrire', 'to offer', { pp: 'offErto' }],
     ['soffrire', 'to suffer', { pp: 'soffErto', sstem: 'sOffr' }],
     ['bollire', 'to boil'],
-    ['cucire', 'to sew'],
+    ['cucire', 'to sew', { presente: ['cUcio', 'cUci', 'cUce', 'cuciAmo', 'cucIte', 'cUciono'], congPresente: ['cUcia', 'cUcia', 'cUcia', 'cuciAmo', 'cuciAte', 'cUciano'], imperativo: ['cUci', 'cUcia', 'cuciAmo', 'cucIte', 'cUciano'] }],
     ['fuggire', 'to flee', { aux: 'essere' }],
     ['mentire', 'to lie'],
     ['avvertire', 'to warn'],
@@ -642,7 +641,7 @@
     var group = opts.isc ? 'ire_isc' : inf.slice(-3);
     var v = { inf: inf, tr: tr, group: group, aux: opts.aux || 'avere' };
     if (opts.ortho) v.ortho = opts.ortho;
-    if (opts.pp) v.pp = opts.pp;
+    ['pp', 'futuroStem', 'passatoRemoto', 'presente', 'congPresente', 'imperativo'].forEach(function (f) { if (opts[f] !== undefined) v[f] = opts[f]; });   // pp: false = no participle, so no compound tenses
     if (group !== 'ire_isc') {
       v.sstem = opts.sstem || computeSstem(inf.slice(0, -3));
     }
@@ -691,12 +690,12 @@
 
   // -- sigmatic -ere verbs: regular present/imperfect/future, irregular
   //    passato remoto (1/3/6 = strong root) and past participle.
-  //    row: [inf, tr, stem, strongRoot(marked), pp(marked), aux?]
+  //    row: [inf, tr, stem, strongRoot(marked), pp(marked), aux?, stressed stem?]
   function buildSig(r) {
     var stem = r[2], root = r[3];
     return {
       inf: r[0], tr: r[1], group: 'ere', stem: stem, aux: r[5] || 'avere', irregular: true,
-      sstem: computeSstem(stem),
+      sstem: r[6] || computeSstem(stem),
       passatoRemoto: [root + 'i', stem + 'Esti', root + 'e', stem + 'Emmo', stem + 'Este', root + 'ero'],
       pp: r[4]
     };
@@ -752,7 +751,7 @@
     ['vincere', [['con', 'convincere', 'to convince']]],
     ['correre', [
       ['ac', 'accorrere', 'to rush', 'essere'], ['oc', 'occorrere', 'to be necessary', 'essere'],
-      ['per', 'percorrere', 'to cover (distance)'], ['ri', 'ricorrere', 'to resort / recur'],
+      ['per', 'percorrere', 'to cover (distance)'], ['ri', 'ricorrere', 'to resort / recur', 'essere'],
       ['soc', 'soccorrere', 'to rescue']
     ]],
     ['vivere', [['soprav', 'sopravvivere', 'to survive', 'essere'], ['con', 'convivere', 'to live together']]],
@@ -808,7 +807,7 @@
     ['significare', 'to mean', { ortho: 'care', sstem: 'signIfic' }],
     ['sistemare', 'to arrange'],
     ['superare', 'to overcome', { sstem: 'sUper' }],
-    ['terminare', 'to end', { sstem: 'termIn' }],
+    ['terminare', 'to end', { sstem: 'tErmin' }],
     ['tirare', 'to pull'],
     ['utilizzare', 'to use', { sstem: 'utilIzz' }],
     ['verificare', 'to verify', { ortho: 'care', sstem: 'verIfic' }],
@@ -835,7 +834,7 @@
     ['convertire', 'to convert'],
     ['investire', 'to invest / hit'],
     ['nutrire', 'to nourish'],
-    ['applaudire', 'to applaud']
+    ['applaudire', 'to applaud', { sstem: 'applAud' }]
   ];
   EXTRA_REG.forEach(function (entry) { VERBS[entry[0]] = buildReg(entry); });
 
@@ -911,9 +910,9 @@
     ['ungere', 'to grease', 'ung', 'Uns', 'Unto'],
     ['pungere', 'to sting', 'pung', 'pUns', 'pUnto'],
     ['discutere', 'to discuss', 'discut', 'discUss', 'discUsso'],
-    ['affliggere', 'to afflict', 'afflig', 'afflIss', 'afflItto'],
-    ['infliggere', 'to inflict', 'inflig', 'inflIss', 'inflItto'],
-    ['sconfiggere', 'to defeat', 'sconfig', 'sconfIss', 'sconfItto'],
+    ['affliggere', 'to afflict', 'affligg', 'afflIss', 'afflItto'],
+    ['infliggere', 'to inflict', 'infligg', 'inflIss', 'inflItto'],
+    ['sconfiggere', 'to defeat', 'sconfigg', 'sconfIss', 'sconfItto'],
     ['dirigere', 'to direct', 'dirig', 'dirEss', 'dirEtto'],
     ['erigere', 'to erect', 'erig', 'erEss', 'erEtto'],
     ['redigere', 'to draft', 'redig', 'redAss', 'redAtto'],
@@ -1015,8 +1014,8 @@
     ['spostare', 'to move'],
     ['tremare', 'to tremble'],
     ['versare', 'to pour'],
-    ['inseguire', 'to chase'],
-    ['proseguire', 'to continue'],
+    ['inseguire', 'to chase', { sstem: 'insEgu' }],
+    ['proseguire', 'to continue', { sstem: 'prosEgu' }],
     ['consentire', 'to consent'],
     ['ripartire', 'to set off again', { aux: 'essere' }],
     ['abbellire', 'to embellish', { isc: true }],
@@ -1080,15 +1079,13 @@
 
   // -- more sigmatic -ere bases --
   var SIG3 = [
-    ['distinguere', 'to distinguish', 'distingu', 'distIns', 'distInto'],
-    ['estinguere', 'to extinguish', 'estingu', 'estIns', 'estInto'],
+    ['distinguere', 'to distinguish', 'distingu', 'distIns', 'distInto', 'avere', 'distIngu'],
+    ['estinguere', 'to extinguish', 'estingu', 'estIns', 'estInto', 'avere', 'estIngu'],
     ['flettere', 'to flex', 'flett', 'flEss', 'flEsso'],
-    ['annettere', 'to annex', 'annett', 'annEss', 'annEsso'],
-    ['connettere', 'to connect', 'connett', 'connEss', 'connEsso'],
     ['espellere', 'to expel', 'espell', 'espUls', 'espUlso'],
     ['redimere', 'to redeem', 'redim', 'redEns', 'redEnto'],
-    ['affiggere', 'to affix / post', 'affig', 'affIss', 'affIsso'],
-    ['trafiggere', 'to pierce', 'trafig', 'trafIss', 'trafItto'],
+    ['affiggere', 'to affix / post', 'affigg', 'affIss', 'affIsso'],
+    ['trafiggere', 'to pierce', 'trafigg', 'trafIss', 'trafItto'],
     ['prediligere', 'to prefer', 'predilig', 'predilEss', 'predilEtto'],
     ['recidere', 'to cut off', 'recid', 'recIs', 'recIso'],
     ['incidere', 'to engrave / affect', 'incid', 'incIs', 'incIso'],
@@ -1108,7 +1105,7 @@
     ['sedere', [['pos', 'possedere', 'to own', 'avere']]],
     ['scegliere', [['pre', 'prescegliere', 'to select']]],
     ['sciogliere', [['di', 'disciogliere', 'to dissolve']]],
-    ['flettere', [['ri', 'riflettere', 'to reflect'], ['de', 'deflettere', 'to deflect']]],
+    ['flettere', [['de', 'deflettere', 'to deflect']]],
     ['porre', [
       ['ap', 'apporre', 'to affix'], ['pre', 'preporre', 'to place before'],
       ['scom', 'scomporre', 'to break down'], ['sovrap', 'sovrapporre', 'to superimpose']
@@ -1146,7 +1143,7 @@
     ['procedere', 'to proceed', { sstem: 'procEd', aux: 'essere' }],
     ['accedere', 'to access', { sstem: 'accEd', aux: 'essere' }],
     ['eccedere', 'to exceed', { sstem: 'eccEd' }],
-    ['retrocedere', 'to retreat', { sstem: 'retrocEd' }],
+    ['retrocedere', 'to retreat', { sstem: 'retrocEd', aux: 'essere', pp: 'retrocEsso', passatoRemoto: ['retrocEssi', 'retrocedEsti', 'retrocEsse', 'retrocedEmmo', 'retrocedEste', 'retrocEssero'] }],
     /* impersonal / weather */
     ['nevicare', 'to snow', { ortho: 'care', sstem: 'nEvic', aux: 'essere' }],
     ['grandinare', 'to hail', { sstem: 'grAndin', aux: 'essere' }],
@@ -1260,7 +1257,7 @@
     ['avvisare', 'to notify'],
     ['cacciare', 'to hunt / chase', { ortho: 'ciare', sstem: 'cAcci' }],
     ['capitare', 'to happen', { sstem: 'cApit', aux: 'essere' }],
-    ['collocare', 'to place', { ortho: 'care', sstem: 'collOc' }],
+    ['collocare', 'to place', { ortho: 'care', sstem: 'cOlloc' }],
     ['comandare', 'to command'],
     ['condannare', 'to condemn'],
     ['confrontare', 'to compare'],
@@ -1272,7 +1269,7 @@
     ['faticare', 'to toil', { ortho: 'care', sstem: 'fatIc' }],
     ['filmare', 'to film'],
     ['formare', 'to form'],
-    ['fotografare', 'to photograph', { sstem: 'fotogrAf' }],
+    ['fotografare', 'to photograph', { sstem: 'fotOgraf' }],
     ['frenare', 'to brake'],
     ['giudicare', 'to judge', { ortho: 'care', sstem: 'giUdic' }],
     ['governare', 'to govern'],
@@ -1281,7 +1278,7 @@
     ['indovinare', 'to guess', { sstem: 'indovIn' }],
     ['informare', 'to inform'],
     ['ingannare', 'to deceive'],
-    ['interrogare', 'to interrogate', { ortho: 'gare', sstem: 'interrOg' }],
+    ['interrogare', 'to interrogate', { ortho: 'gare', sstem: 'intErrog' }],
     ['legare', 'to tie', { ortho: 'gare', sstem: 'lEg' }],
     ['meritare', 'to deserve', { sstem: 'mErit' }],
     ['minacciare', 'to threaten', { ortho: 'ciare', sstem: 'minAcci' }],
@@ -1374,7 +1371,7 @@
     ['accertare', 'to ascertain'],
     ['acquistare', 'to purchase'],
     ['adoperare', 'to use', { sstem: 'adOper' }],
-    ['affaticare', 'to tire out', { sstem: 'affAtic', ortho: 'care' }],
+    ['affaticare', 'to tire out', { sstem: 'affatIc', ortho: 'care' }],
     ['affermare', 'to affirm'],
     ['afferrare', 'to grasp'],
     ['affrancare', 'to free', { ortho: 'care' }],
@@ -1386,7 +1383,7 @@
     ['alloggiare', 'to lodge', { sstem: 'allOggi', ortho: 'giare' }],
     ['alterare', 'to alter', { sstem: 'Alter' }],
     ['amministrare', 'to administer'],
-    ['ammontare', 'to amount to'],
+    ['ammontare', 'to amount to', { aux: 'essere' }],
     ['annientare', 'to annihilate'],
     ['annodare', 'to knot'],
     ['annotare', 'to note down'],
@@ -1470,7 +1467,7 @@
     ['penare', 'to suffer'],
     ['penetrare', 'to penetrate', { sstem: 'pEnetr' }],
     ['perfezionare', 'to perfect'],
-    ['perseverare', 'to persevere'],
+    ['perseverare', 'to persevere', { sstem: 'persEver' }],
     ['pianificare', 'to plan', { sstem: 'pianIfic', ortho: 'care' }],
     ['pilotare', 'to pilot'],
     ['precipitare', 'to plunge', { sstem: 'precIpit', aux: 'essere' }],
@@ -1583,12 +1580,12 @@
     ['rispondere', [['cor', 'corrispondere', 'to correspond']]],
     ['piangere', [['com', 'compiangere', 'to pity'], ['rim', 'rimpiangere', 'to regret']]],
     ['tenere', [
-      ['as', 'astenere', 'to abstain'], ['at', 'attenere', 'to pertain'],
+      ['as', 'astenere', 'to abstain'], ['at', 'attenere', 'to pertain', 'essere'],
       ['intrat', 'intrattenere', 'to entertain']
     ]],
     ['vedere', [['prov', 'provvedere', 'to provide']]],
     ['piovere', [['s', 'spiovere', 'to stop raining', 'essere']]],
-    ['venire', [['pre', 'prevenire', 'to prevent']]],
+    ['venire', [['pre', 'prevenire', 'to prevent', 'avere']]],
     ['porre', [['contrap', 'contrapporre', 'to counterpose'], ['pos', 'posporre', 'to postpone']]],
     ['dire', [['inter', 'interdire', 'to forbid']]]
   ];
@@ -1616,13 +1613,16 @@
     ['ricoprire', 'to cover over', { pp: 'ricopErto', sstem: 'ricOpr' }],
     ['sfuggire', 'to escape', { aux: 'essere' }],
     // regular -ere
-    ['godere', 'to enjoy'],
-    ['competere', 'to compete'],
-    ['consistere', 'to consist'],
+    ['annettere', 'to annex', { pp: 'annEsso' }],
+    ['connettere', 'to connect', { pp: 'connEsso' }],
+    ['riflettere', 'to reflect'],   // to think: riflettei, riflettuto; the riflesso of light is another use
+    ['godere', 'to enjoy', { futuroStem: 'godr' }],
+    ['competere', 'to compete', { pp: false }],
+    ['consistere', 'to consist', { pp: 'consistIto', aux: 'essere' }],
     ['pendere', 'to hang'],
-    ['splendere', 'to shine'],
-    ['concernere', 'to concern'],
-    ['divergere', 'to diverge'],
+    ['splendere', 'to shine', { pp: false }],
+    ['concernere', 'to concern', { pp: false }],
+    ['divergere', 'to diverge', { pp: false }],
     ['esigere', 'to demand', { pp: 'esAtto' }],
     ['presiedere', 'to preside', { sstem: 'presiEd' }],
     ['risiedere', 'to reside', { sstem: 'risiEd' }],
@@ -1705,7 +1705,7 @@
     ['bombardare', 'to bombard'],
     ['bruciare', 'to burn', { sstem: 'brUci', ortho: 'ciare' }],
     ['brontolare', 'to grumble', { sstem: 'brOntol' }],
-    ['calpestare', 'to trample'], ['candidare', 'to nominate'],
+    ['calpestare', 'to trample'], ['candidare', 'to nominate', { sstem: 'cAndid' }],
     ['caratterizzare', 'to characterize'], ['catturare', 'to capture'],
     ['causare', 'to cause', { sstem: 'cAus' }],
     ['cavalcare', 'to ride', { ortho: 'care' }], ['censurare', 'to censor'],
@@ -1741,17 +1741,17 @@
     ['deliberare', 'to deliberate', { sstem: 'delIber' }],
     ['delineare', 'to outline', { sstem: 'delIne' }],
     ['denunciare', 'to report / denounce', { sstem: 'denUnci', ortho: 'ciare' }],
-    ['derivare', 'to derive'], ['designare', 'to designate'],
+    ['derivare', 'to derive', { aux: 'essere' }], ['designare', 'to designate'],
     ['destinare', 'to destine'], ['dettare', 'to dictate'],
     ['deviare', 'to divert', { ortho: 'iare' }], ['dilatare', 'to dilate'],
     ['disciplinare', 'to discipline'], ['disinfettare', 'to disinfect'],
-    ['disputare', 'to dispute'], ['distaccare', 'to detach', { ortho: 'care' }],
+    ['disputare', 'to dispute', { sstem: 'dIsput' }], ['distaccare', 'to detach', { ortho: 'care' }],
     ['disturbare', 'to disturb'],
     ['diversificare', 'to diversify', { sstem: 'diversIfic', ortho: 'care' }],
     ['divorziare', 'to divorce', { sstem: 'divOrzi', ortho: 'iare' }],
     ['documentare', 'to document'], ['dominare', 'to dominate', { sstem: 'dOmin' }],
-    ['dosare', 'to measure out'], ['dotare', 'to equip'], ['durare', 'to last'],
-    ['eccitare', 'to excite'], ['elaborare', 'to process', { sstem: 'elAbor' }],
+    ['dosare', 'to measure out'], ['dotare', 'to equip'], ['durare', 'to last', { aux: 'essere' }],
+    ['eccitare', 'to excite', { sstem: 'Eccit' }], ['elaborare', 'to process', { sstem: 'elAbor' }],
     ['elencare', 'to list', { ortho: 'care' }], ['elevare', 'to raise'],
     ['emanare', 'to issue'], ['emigrare', 'to emigrate', { aux: 'essere' }],
     ['emozionare', 'to move (emotionally)'], ['enfatizzare', 'to emphasize'],
@@ -1797,7 +1797,7 @@
     ['incrociare', 'to cross', { sstem: 'incrOci', ortho: 'ciare' }],
     ['indirizzare', 'to address'], ['infettare', 'to infect'],
     ['infiammare', 'to inflame'], ['infilare', 'to slip on / thread'],
-    ['influenzare', 'to influence'], ['ingrassare', 'to fatten / put on weight'],
+    ['influenzare', 'to influence'], ['ingrassare', 'to put on weight / fatten', { aux: 'essere' }],
     ['iniettare', 'to inject'], ['innamorare', 'to make fall in love'],
     ['innalzare', 'to raise up'], ['inondare', 'to flood'],
     ['inquadrare', 'to frame'], ['installare', 'to install'],
@@ -1855,7 +1855,7 @@
     ['profumare', 'to perfume'], ['programmare', 'to plan / program'],
     ['proiettare', 'to project'], ['prolungare', 'to prolong', { ortho: 'gare' }],
     ['propagare', 'to propagate', { ortho: 'gare' }],
-    ['provocare', 'to provoke', { ortho: 'care' }], ['puntare', 'to point / bet'],
+    ['provocare', 'to provoke', { ortho: 'care', sstem: 'prOvoc' }], ['puntare', 'to point / bet'],
     ['purificare', 'to purify', { sstem: 'purIfic', ortho: 'care' }],
     ['qualificare', 'to qualify', { sstem: 'qualIfic', ortho: 'care' }],
     ['quantificare', 'to quantify', { sstem: 'quantIfic', ortho: 'care' }],
@@ -1918,7 +1918,7 @@
     ['sfamare', 'to feed'], ['sfogare', 'to vent', { ortho: 'gare' }],
     ['sfondare', 'to break through'], ['sgridare', 'to scold'],
     ['simulare', 'to simulate', { sstem: 'sImul' }], ['smontare', 'to dismantle'],
-    ['soffocare', 'to suffocate', { ortho: 'care' }], ['soggiornare', 'to stay'],
+    ['soffocare', 'to suffocate', { ortho: 'care', sstem: 'sOffoc' }], ['soggiornare', 'to stay'],
     ['sollecitare', 'to urge', { sstem: 'sollEcit' }], ['sollevare', 'to lift'],
     ['somigliare', 'to resemble', { sstem: 'somIgli', ortho: 'iare' }],
     ['sommare', 'to add up'], ['sopportare', 'to bear'], ['sospirare', 'to sigh'],
@@ -1926,7 +1926,7 @@
     ['specchiare', 'to mirror', { sstem: 'spEcchi', ortho: 'iare' }],
     ['specializzare', 'to specialize'],
     ['specificare', 'to specify', { sstem: 'specIfic', ortho: 'care' }],
-    ['spettare', 'to be up to (someone)'], ['spiare', 'to spy on', { ortho: 'iare' }],
+    ['spettare', 'to be up to (someone)', { aux: 'essere' }], ['spiare', 'to spy on', { ortho: 'iare' }],
     ['spogliare', 'to undress', { sstem: 'spOgli', ortho: 'iare' }],
     ['sporcare', 'to dirty', { ortho: 'care' }], ['spronare', 'to spur on'],
     ['spruzzare', 'to spray'], ['spuntare', 'to sprout / tick off'],
@@ -1958,6 +1958,23 @@
     ['vuotare', 'to empty'], ['zoppicare', 'to limp', { sstem: 'zOppic', ortho: 'care' }]
   ];
   EXTRA_REG8.forEach(function (entry) { VERBS[entry[0]] = buildReg(entry); });
+
+  /* == what a prefix changes ============================================== */
+  // the imperative of dire is short, that of its compounds isn't: di', but predici
+  ['predire', 'contraddire', 'disdire', 'benedire', 'maledire', 'interdire'].forEach(function (k) {
+    VERBS[k].imperativo = [k.slice(0, -4) + 'dIci'].concat(VERBS[k].imperativo.slice(1));
+  });
+  // fa needs no accent, rifà does: the last vowel of a longer word is stressed
+  ['rifare', 'disfare', 'soddisfare'].forEach(function (k) {
+    var p = VERBS[k].presente.slice(); p[2] = k.slice(0, -4) + 'fà'; VERBS[k].presente = p;
+  });
+  VERBS.restringere.pp = 'ristrEtto';
+  VERBS.prevedere.futuroStem = 'preveder';
+  VERBS.provvedere.futuroStem = 'provveder';
+  VERBS.provvedere.pp = 'provvedUto';
+  // a second participle, right too: ho riflettuto (thought), ha riflesso (of light); provveduto or provvisto
+  VERBS.riflettere.ppAlso = 'riflEsso';
+  VERBS.provvedere.ppAlso = 'provvIsto';
 
   // sorted infinitive list for autocomplete
   var VERB_LIST = Object.keys(VERBS).map(function (k) {

@@ -51,6 +51,18 @@
     (index[k] || (index[k] = [])).push(hit);
   }
 
+  // parlato / -a / -i / -e; null: competere, divergere have no participle
+  function addParticiple(inf, pp) {
+    if (!pp) return;
+    var stem = pp.text.slice(0, -1);
+    var variants = pp.text.slice(-1) === 'o'
+      ? [pp.text, stem + 'a', stem + 'i', stem + 'e'] : [pp.text];
+    variants.forEach(function (txt, i) {
+      add(txt, { inf: inf, tense: 'participio', person: i, text: txt,
+                 parts: [{ text: txt, stress: pp.stress }] });
+    });
+  }
+
   function build() {
     if (index) return index;
     index = Object.create(null);
@@ -65,17 +77,26 @@
                         parts: [{ text: f.text, stress: f.stress }] });
         });
       });
-      var pp = C.participle(v);
-      var stem = pp.text.slice(0, -1);
-      var variants = pp.text.slice(-1) === 'o'
-        ? [pp.text, stem + 'a', stem + 'i', stem + 'e'] : [pp.text];
-      variants.forEach(function (txt, i) {
-        add(txt, { inf: inf, tense: 'participio', person: i, text: txt,
-                   parts: [{ text: txt, stress: pp.stress }] });
-      });
+      addParticiple(inf, C.participle(v));
+      if (v.ppAlso) addParticiple(inf, C.participle({ pp: v.ppAlso }));
       var ger = C.gerund(v);
       add(ger.text, { inf: inf, tense: 'gerundio', person: -1, text: ger.text,
                       parts: [{ text: ger.text, stress: ger.stress }] });
+    });
+    // Rarer forms that are right too and that the tables don't show: morrò beside morirò.
+    [['morire', { futuroStem: 'morr' }, ['futuroSemplice', 'condizionale']],
+     ['prevedere', { futuroStem: 'prevedr' }, ['futuroSemplice', 'condizionale']],
+     ['annettere', { passatoRemoto: ['annEssi', 'annettEsti', 'annEsse', 'annettEmmo', 'annettEste', 'annEssero'] }, ['passatoRemoto']],
+     ['connettere', { passatoRemoto: ['connEssi', 'connettEsti', 'connEsse', 'connettEmmo', 'connettEste', 'connEssero'] }, ['passatoRemoto']]
+    ].forEach(function (a) {
+      if (!VERBS[a[0]]) return;
+      a[2].forEach(function (key) {
+        C.conjugate(Object.assign({}, VERBS[a[0]], a[1]), key, VERBS).forEach(function (f, i) {
+          if (!(index[norm(f.text)] || []).some(function (h) { return h.inf === a[0] && h.tense === key && h.person === i; }))
+            add(f.text, { inf: a[0], tense: key, person: i, text: f.text,
+                          parts: [{ text: f.text, stress: f.stress }] });
+        });
+      });
     });
     // Apocopated tu-imperatives taught alongside vai/fai/dai/stai.
     [['va\'', 'andare'], ['fa\'', 'fare'], ['da\'', 'dare'], ['sta\'', 'stare']]

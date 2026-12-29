@@ -230,6 +230,7 @@
     var v = state.verb;
     var ind = C.indefiniti(v, VERBS);
     var pp = ind.participioPassato, ger = ind.gerundioPresente;
+    var pp2 = v.ppAlso ? C.participle({ pp: v.ppAlso }) : null;   // riflettuto / riflesso
     var trHtml = v.tr ? '<span class="vh-tr">' + esc(v.tr) + '</span>' : '';
     var fallbackTag = v.fallback
       ? '<span class="vh-tr" style="color:var(--accent-2)">auto · schema regolare</span>' : '';
@@ -239,9 +240,9 @@
       trHtml + fallbackTag +
       '<span class="vh-meta">' +
         '<span><b>gruppo</b> ' + (GROUP_LABEL[v.group] || v.group) + '</span>' +
-        '<span><b>aus.</b> ' + esc(v.aux) + '</span>' +
+        (pp ? '<span><b>aus.</b> ' + esc(v.aux) + '</span>' +
         '<span><b>part.</b> <span class="form' + (state.hits.participio ? ' hit' : '') + '">' +
-          markStress(pp.text, pp.stress) + '</span></span>' +
+          markStress(pp.text, pp.stress) + (pp2 ? ' / ' + markStress(pp2.text, pp2.stress) : '') + '</span></span>' : '') +
         '<span><b>ger.</b> <span class="form' + (state.hits.gerundio ? ' hit' : '') + '">' +
           markStress(ger.text, ger.stress) + '</span></span>' +
       '</span>';
@@ -338,7 +339,7 @@
     var rows;
     if (!forms) {
       rows = '<div class="conj-row none"><span class="subj"></span>' +
-             '<span class="form">— niente imperativo</span></div>';
+             '<span class="form">— ' + (t.imperative ? 'niente imperativo' : 'niente participio') + '</span></div>';
     } else {
       var hit = state.hits[t.key];
       rows = forms.map(function (f, i) {
